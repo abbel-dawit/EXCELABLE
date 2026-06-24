@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excelable — Financial Calculator Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a0e1a;--navy2:#111827;--navy3:#1c2537;
+  --teal:#0f3460;--accent:#e94560;--gold:#f5a623;
+  --green:#10b981;--blue:#3b82f6;
+  --in-blue:#1565c0;--res-green:#1b5e20;
+  --txt:#f0f4ff;--txt2:#8899bb;--txt3:#4a5568;
+  --bdr:rgba(255,255,255,0.07);--bdr2:rgba(245,166,35,0.25);
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--txt);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--bdr) 1px,transparent 1px),linear-gradient(90deg,var(--bdr) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(90px);opacity:.10}
+.o1{width:520px;height:520px;background:#e94560;top:-160px;right:-120px}
+.o2{width:420px;height:420px;background:#f5a623;bottom:100px;left:-120px}
+.o3{width:280px;height:280px;background:#0f3460;top:55%;left:42%}
+*{position:relative;z-index:1}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 64px;border-bottom:1px solid var(--bdr);backdrop-filter:blur(16px);background:rgba(10,14,26,.85);position:sticky;top:0;z-index:100}
+.brand{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:var(--gold);letter-spacing:-.5px;text-decoration:none}
+.brand em{color:var(--accent);font-style:normal}
+.nav-r{display:flex;align-items:center;gap:28px}
+.nav-r a{color:var(--txt2);text-decoration:none;font-size:14px;transition:color .2s}
+.nav-r a:hover{color:var(--txt)}
+.pill{font-family:'DM Mono',monospace;font-size:11px;background:rgba(233,69,96,.1);border:1px solid rgba(233,69,96,.3);color:var(--accent);padding:6px 14px;border-radius:20px}
+
+/* HERO */
+.hero{max-width:1100px;margin:0 auto;padding:96px 64px 72px;display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;min-height:88vh}
+.badge{display:inline-flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);border:1px solid rgba(233,69,96,.3);background:rgba(233,69,96,.06);padding:6px 14px;border-radius:20px;margin-bottom:22px;letter-spacing:.5px}
+.badge::before{content:'●';font-size:8px;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-family:'Syne',sans-serif;font-size:56px;font-weight:800;line-height:1.06;letter-spacing:-2px;margin-bottom:22px}
+h1 .r{color:var(--accent)}
+h1 .g{color:var(--gold)}
+.sub{font-size:17px;color:var(--txt2);line-height:1.75;margin-bottom:34px;font-weight:300;max-width:440px}
+.btns{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.btn-p{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;padding:16px 32px;border-radius:8px;text-decoration:none;font-weight:500;font-size:15px;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn-p:hover{background:#d63550;transform:translateY(-1px)}
+.btn-s{display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--txt);padding:15px 26px;border-radius:8px;text-decoration:none;font-size:15px;border:1px solid var(--bdr);transition:all .2s}
+.btn-s:hover{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.04)}
+.stats{display:flex;gap:30px;margin-top:44px;padding-top:30px;border-top:1px solid var(--bdr)}
+.stat .n{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--gold)}
+.stat .l{font-size:11px;color:var(--txt3);letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
+
+/* MOCKUP */
+.mockup{background:var(--navy2);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 40px 80px rgba(0,0,0,.55)}
+.mbar{background:#0d1017;padding:10px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bdr)}
+.dot{width:10px;height:10px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg{background:#28c840}
+.mfname{margin-left:10px;font-family:'DM Mono',monospace;font-size:10px;color:var(--txt3)}
+.mtabs{display:flex;background:#0a0e1a;border-bottom:1px solid var(--bdr);overflow:hidden}
+.mtab{padding:7px 13px;font-size:10px;font-family:'DM Mono',monospace;color:var(--txt3);border-right:1px solid var(--bdr);white-space:nowrap}
+.mtab.on{color:var(--gold);background:var(--navy2)}
+.mbody{padding:14px}
+.sr{display:grid;grid-template-columns:140px 1fr 1fr;border-bottom:1px solid rgba(255,255,255,.03)}
+.sc{padding:5px 9px;font-family:'DM Mono',monospace;font-size:10px;border-right:1px solid rgba(255,255,255,.03)}
+.sc:last-child{border-right:none}
+.sl{color:var(--txt2)}.si{color:#5b9bd5;background:rgba(91,155,213,.08)}.so{color:#70c172;background:rgba(112,193,114,.08)}
+.sh{color:#fff;font-weight:500;background:rgba(15,52,96,.5);font-size:9px;letter-spacing:.5px;text-transform:uppercase}
+.sdiv{grid-column:1/-1;padding:4px 9px;font-size:9px;font-family:'DM Mono',monospace;color:var(--accent);background:rgba(233,69,96,.05);border-top:1px solid rgba(233,69,96,.15);border-bottom:1px solid rgba(233,69,96,.15)}
+.mini-chart{margin-top:10px;padding:10px;background:rgba(255,255,255,.02);border-radius:6px;border:1px solid var(--bdr)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:44px}
+.bar{flex:1;border-radius:2px 2px 0 0;background:linear-gradient(to top,#0f3460,#e94560);opacity:.75}
+.clabel{display:flex;justify-content:space-between;margin-top:4px}
+.clabel span{font-size:8px;font-family:'DM Mono',monospace;color:var(--txt3)}
+
+/* FEATURES */
+.section{padding:80px 64px;max-width:1100px;margin:0 auto}
+.slabel{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px}
+.stitle{font-family:'Syne',sans-serif;font-size:40px;font-weight:700;letter-spacing:-1.5px;line-height:1.1;margin-bottom:14px}
+.ssub{color:var(--txt2);font-size:16px;font-weight:300;max-width:500px;line-height:1.75;margin-bottom:50px}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.fc{background:var(--navy2);border:1px solid var(--bdr);border-radius:12px;padding:26px;transition:border-color .2s,transform .2s}
+.fc:hover{border-color:rgba(245,166,35,.2);transform:translateY(-2px)}
+.ficon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:16px}
+.fc h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:600;margin-bottom:8px}
+.fc p{font-size:13px;color:var(--txt2);line-height:1.65;font-weight:300}
+
+/* CALCULATORS GRID */
+.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.ci{display:flex;align-items:flex-start;gap:14px;padding:18px 20px;background:var(--navy2);border:1px solid var(--bdr);border-radius:10px;transition:border-color .2s}
+.ci:hover{border-color:rgba(245,166,35,.25)}
+.cnum{font-family:'DM Mono',monospace;font-size:11px;color:var(--txt3);min-width:22px;padding-top:2px}
+.cinfo h4{font-size:14px;font-weight:500;margin-bottom:3px}
+.cinfo p{font-size:12px;color:var(--txt2);line-height:1.5}
+.ctag{margin-left:auto;font-family:'DM Mono',monospace;font-size:9px;padding:3px 8px;border-radius:4px;flex-shrink:0;align-self:flex-start}
+.tb{background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.2)}
+.tg{background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.2)}
+.ta{background:rgba(245,166,35,.12);color:var(--gold);border:1px solid rgba(245,166,35,.2)}
+.tr{background:rgba(233,69,96,.12);color:#f87171;border:1px solid rgba(233,69,96,.2)}
+.tp{background:rgba(139,92,246,.12);color:#a78bfa;border:1px solid rgba(139,92,246,.2)}
+
+/* LIVE PREVIEW STRIP */
+.preview-strip{background:var(--navy3);border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);padding:72px 64px}
+.preview-inner{max-width:1100px;margin:0 auto}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.pcard{background:var(--navy2);border:1px solid var(--bdr);border-radius:10px;overflow:hidden;transition:border-color .2s,transform .2s}
+.pcard:hover{border-color:rgba(233,69,96,.3);transform:translateY(-3px)}
+.phead{padding:10px 14px;background:#0d1017;border-bottom:1px solid var(--bdr);font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);display:flex;align-items:center;gap:6px}
+.phead::before{content:'⚡'}
+.pbody{padding:13px}
+.pr{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:10px}
+.pr:last-child{border-bottom:none}
+.pr .pl{color:var(--txt3);font-family:'DM Mono',monospace}
+.pr .pvi{color:#5b9bd5;font-family:'DM Mono',monospace;font-weight:500}
+.pr .pvo{color:#70c172;font-family:'DM Mono',monospace;font-weight:500}
+.pr .pvg{color:var(--gold);font-family:'DM Mono',monospace;font-weight:500}
+.pdiv{font-size:9px;font-family:'DM Mono',monospace;color:var(--accent);background:rgba(233,69,96,.06);margin:5px -13px;padding:3px 13px;border-top:1px solid rgba(233,69,96,.1);border-bottom:1px solid rgba(233,69,96,.1)}
+.spark{margin-top:8px}.sparkbars{display:flex;align-items:flex-end;gap:2px;height:28px}
+.sb{flex:1;border-radius:1px}.sbb{background:rgba(59,130,246,.7)}.sbg{background:rgba(16,185,129,.7)}.sba{background:rgba(245,166,35,.7)}.sbr{background:rgba(233,69,96,.7)}
+
+/* CTA */
+.cta{text-align:center;padding:80px 64px}
+.cta-in{max-width:600px;margin:0 auto}
+.cta-in h2{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;letter-spacing:-1.5px;margin-bottom:14px}
+.cta-in p{color:var(--txt2);font-size:16px;margin-bottom:34px;font-weight:300;line-height:1.75}
+.open-badge{display:inline-flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:11px;color:var(--green);border:1px solid rgba(16,185,129,.3);background:rgba(16,185,129,.06);padding:6px 14px;border-radius:20px;margin-bottom:22px}
+.filemeta{display:flex;gap:20px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+.filemeta span{font-family:'DM Mono',monospace;font-size:11px;color:var(--txt3);display:flex;align-items:center;gap:6px}
+.filemeta span+span::before{content:'·';color:var(--bdr)}
+
+/* LEGEND */
+.legend{display:flex;gap:10px;margin-top:40px;flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:7px;padding:7px 12px;background:var(--navy2);border:1px solid var(--bdr);border-radius:6px;font-size:12px;color:var(--txt2)}
+.ld{width:10px;height:10px;border-radius:2px}
+.lb{background:#1565c0}.lg{background:#1b5e20}.ly{background:#f59e0b}.ln{background:#374785}
+
+/* FOOTER */
+footer{padding:36px 64px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--bdr);color:var(--txt3);font-size:12px}
+.fbrand{font-family:'Syne',sans-serif;font-weight:700;color:var(--gold);font-size:16px}
+.fmono{font-family:'DM Mono',monospace;font-size:10px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero-content>*{animation:fadeUp .6s ease both}
+.hero-content>*:nth-child(1){animation-delay:.1s}
+.hero-content>*:nth-child(2){animation-delay:.2s}
+.hero-content>*:nth-child(3){animation-delay:.3s}
+.hero-content>*:nth-child(4){animation-delay:.4s}
+.hero-content>*:nth-child(5){animation-delay:.5s}
+.hero-visual{animation:fadeUp .8s ease .3s both}
+
+/* ───────────────── RESPONSIVE ───────────────── */
+@media (max-width:980px){
+  nav{padding:16px 32px}
+  .hero{grid-template-columns:1fr;gap:48px;padding:64px 32px 56px;min-height:auto;max-width:640px}
+  .hero-content,.hero-visual{min-width:0}
+  h1{font-size:46px}
+  .sub{max-width:none}
+  .section{padding:60px 32px}
+  .preview-strip{padding:60px 32px}
+  .cta{padding:64px 32px}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .pgrid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  .nav-r{gap:18px}
+  .nav-r a:not(.pill){display:none}
+}
+@media (max-width:640px){
+  nav{padding:14px 20px}
+  .brand{font-size:20px}
+  .hero{padding:48px 20px 44px;gap:40px}
+  h1{font-size:34px;letter-spacing:-1px}
+  .sub{font-size:16px}
+  .btns{gap:12px}
+  .btn-p,.btn-s{width:100%;justify-content:center}
+  .stats{gap:18px 24px;flex-wrap:wrap}
+  .stat{flex:0 0 calc(50% - 12px)}
+  .mbody .sr{grid-template-columns:120px 1fr 1fr}
+  .section{padding:48px 20px}
+  .preview-strip{padding:48px 20px}
+  .cta{padding:48px 20px}
+  .stitle{font-size:30px}
+  .ssub{font-size:15px;margin-bottom:36px}
+  .cta-in h2{font-size:32px}
+  .fgrid{grid-template-columns:1fr;gap:14px}
+  .cgrid{grid-template-columns:1fr}
+  .pgrid{grid-template-columns:1fr;gap:14px}
+  footer{flex-direction:column;gap:16px;text-align:center;padding:32px 20px}
+  footer>div{justify-content:center;flex-wrap:wrap}
+}
+@media (max-width:400px){
+  h1{font-size:30px}
+  .stitle{font-size:26px}
+  .cta-in h2{font-size:28px}
+  .stat{flex:0 0 100%}
+}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+<nav>
+  <a href="index.html" class="brand">⚡ Excelable<em>.</em></a>
+  <div class="nav-r">
+    <a href="#features">Features</a>
+    <a href="#calculators">Calculators</a>
+    <a href="#preview">Preview</a>
+    <a href="app.html" class="pill">Open App →</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-content">
+    <div class="badge">Free &amp; Open Source · No sign-up</div>
+    <h1>Every <span class="r">financial</span><br>calculator.<br>Run it <span class="g">free</span>,<br>right now.</h1>
+    <p class="sub">10 professional calculators in one web app. Runs entirely in your browser — no server, no account, no cost. Built by Abbel D.</p>
+    <div class="btns">
+      <a href="app.html" class="btn-p">⚡ Try Free Now</a>
+      <a href="#calculators" class="btn-s">See all calculators →</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">10</div><div class="l">Calculators</div></div>
+      <div class="stat"><div class="n">100%</div><div class="l">Offline</div></div>
+      <div class="stat"><div class="n">Free</div><div class="l">Forever</div></div>
+      <div class="stat"><div class="n">0</div><div class="l">Sign-ups</div></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="mockup">
+      <div class="mbar">
+        <div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div>
+        <span class="mfname">excelable — Loan Calculator</span>
+      </div>
+      <div class="mtabs">
+        <div class="mtab">🏠 Home</div>
+        <div class="mtab on">💰 Loan</div>
+        <div class="mtab">📈 Invest</div>
+        <div class="mtab">🏦 Savings</div>
+        <div class="mtab">💼 Budget</div>
+        <div class="mtab">···</div>
+      </div>
+      <div class="mbody">
+        <div class="sr"><div class="sc sh">Parameter</div><div class="sc sh">Input</div><div class="sc sh">Result</div></div>
+        <div class="sr"><div class="sc sl">Home Price</div><div class="sc si">$500,000</div><div class="sc"></div></div>
+        <div class="sr"><div class="sc sl">Down Payment</div><div class="sc si">$100,000</div><div class="sc"></div></div>
+        <div class="sr"><div class="sc sl">Loan Amount</div><div class="sc"></div><div class="sc so">$400,000</div></div>
+        <div class="sr"><div class="sc sl">Interest Rate</div><div class="sc si">6.50%</div><div class="sc"></div></div>
+        <div class="sr"><div class="sc sl">Term (Years)</div><div class="sc si">30</div><div class="sc"></div></div>
+        <div class="sr sdiv" style="display:block">── Results (live)</div>
+        <div class="sr"><div class="sc sl">Monthly Payment</div><div class="sc"></div><div class="sc so">$2,528</div></div>
+        <div class="sr"><div class="sc sl">Total Interest</div><div class="sc"></div><div class="sc so">$510,236</div></div>
+        <div class="sr"><div class="sc sl">Interest Ratio</div><div class="sc"></div><div class="sc so">127.6%</div></div>
+        <div class="mini-chart">
+          <div style="font-size:9px;font-family:'DM Mono',monospace;color:var(--txt3);margin-bottom:6px">📅 Amortization — principal vs interest over 30yr</div>
+          <div class="bars">
+            <div class="bar" style="height:95%"></div><div class="bar" style="height:90%"></div>
+            <div class="bar" style="height:85%"></div><div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:75%"></div><div class="bar" style="height:70%"></div>
+            <div class="bar" style="height:65%"></div><div class="bar" style="height:60%"></div>
+            <div class="bar" style="height:54%"></div><div class="bar" style="height:48%"></div>
+            <div class="bar" style="height:42%"></div><div class="bar" style="height:36%"></div>
+          </div>
+          <div class="clabel"><span>Yr 1</span><span>Yr 15</span><span>Yr 30</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="features">
+  <div class="slabel">Why Excelable</div>
+  <div class="stitle">Built for real math,<br>not demos.</div>
+  <p class="ssub">Every formula is industry-standard, every input is labeled, every result is verifiable. This is the calculator you actually reach for.</p>
+  <div class="fgrid">
+    <div class="fc"><div class="ficon" style="background:rgba(233,69,96,.1)">🌐</div><h3>100% browser-based</h3><p>No server. No backend. All math runs in plain JavaScript in your browser. Works offline once loaded.</p></div>
+    <div class="fc"><div class="ficon" style="background:rgba(245,166,35,.1)">⚡</div><h3>Live recalculation</h3><p>Every input has an instant result. Change a rate, see the payment update in real time. No submit buttons.</p></div>
+    <div class="fc"><div class="ficon" style="background:rgba(59,130,246,.1)">📊</div><h3>Charts on every sheet</h3><p>Amortization curves, compound growth lines, expense breakdowns, depreciation comparison — all rendered live with Chart.js.</p></div>
+    <div class="fc"><div class="ficon" style="background:rgba(16,185,129,.1)">🎨</div><h3>Color-coded inputs</h3><p>Blue cells are yours to edit. Green cells are results. Consistent across all 10 calculators so you always know what to touch.</p></div>
+    <div class="fc"><div class="ficon" style="background:rgba(139,92,246,.1)">📖</div><h3>Built-in README</h3><p>A full documentation page inside the app explains every formula, every assumption, and every edge case.</p></div>
+    <div class="fc"><div class="ficon" style="background:rgba(15,52,96,.8)">🔓</div><h3>Free &amp; open source</h3><p>No sign-up, no paywall, no ads. Use it, fork it, share it. Built by Abbel D. for everyone.</p></div>
+  </div>
+  <div class="legend">
+    <div class="li"><div class="ld lb"></div>Blue = input cells (you edit)</div>
+    <div class="li"><div class="ld lg"></div>Green = result cells (auto-calculated)</div>
+    <div class="li"><div class="ld ly"></div>Gold = key assumption cells</div>
+    <div class="li"><div class="ld ln"></div>Navy headers = section dividers</div>
+  </div>
+</div>
+
+<div class="section" id="calculators" style="padding-top:0">
+  <div class="slabel">All 10 Calculators</div>
+  <div class="stitle">A complete financial toolkit.</div>
+  <p class="ssub">Each calculator is fully independent. Jump to any one from the sidebar. They all update in real time.</p>
+  <div class="cgrid">
+    <div class="ci"><div class="cnum">01</div><div class="cinfo"><h4>💰 Loan Calculator</h4><p>Mortgage &amp; auto loans. Monthly payment, total interest, 30-year amortization chart.</p></div><div class="ctag tb">PERSONAL</div></div>
+    <div class="ci"><div class="cnum">02</div><div class="cinfo"><h4>📈 Investment Returns</h4><p>ROI, CAGR, Rule of 72. Compound growth table with 10-year line chart.</p></div><div class="ctag tg">INVESTING</div></div>
+    <div class="ci"><div class="cnum">03</div><div class="cinfo"><h4>🏦 Savings Planner</h4><p>Future value, goal savings, monthly contribution needed. 15-year projection chart.</p></div><div class="ctag ta">PLANNING</div></div>
+    <div class="ci"><div class="cnum">04</div><div class="cinfo"><h4>💼 Budget Tracker</h4><p>Income vs expenses, savings rate, housing ratio, expense breakdown doughnut chart.</p></div><div class="ctag tp">BUDGETING</div></div>
+    <div class="ci"><div class="cnum">05</div><div class="cinfo"><h4>📊 NPV &amp; IRR</h4><p>Discounted cash flows, Net Present Value, Internal Rate of Return, Profitability Index.</p></div><div class="ctag tr">BUSINESS</div></div>
+    <div class="ci"><div class="cnum">06</div><div class="cinfo"><h4>📉 Depreciation</h4><p>Straight-Line, Declining Balance, Double-Declining. 10-year comparison chart.</p></div><div class="ctag ta">ACCOUNTING</div></div>
+    <div class="ci"><div class="cnum">07</div><div class="cinfo"><h4>🔢 Break-Even Analysis</h4><p>Contribution margin, break-even units &amp; revenue, profit sensitivity chart.</p></div><div class="ctag tr">BUSINESS</div></div>
+    <div class="ci"><div class="cnum">08</div><div class="cinfo"><h4>💲 Currency &amp; Inflation</h4><p>FX converter, inflation calculator, 15-year purchasing power chart.</p></div><div class="ctag tb">MACRO</div></div>
+    <div class="ci"><div class="cnum">09</div><div class="cinfo"><h4>📅 Retirement / FIRE</h4><p>FIRE number, portfolio projection, years to retirement, withdrawal estimates.</p></div><div class="ctag tg">PLANNING</div></div>
+    <div class="ci"><div class="cnum">10</div><div class="cinfo"><h4>📐 Ratio Analyzer</h4><p>15 ratios: liquidity, solvency, profitability, efficiency — color-coded by category.</p></div><div class="ctag tp">ANALYSIS</div></div>
+  </div>
+</div>
+
+<div class="preview-strip" id="preview">
+  <div class="preview-inner">
+    <div class="slabel">Live Previews</div>
+    <div class="stitle">What you'll actually see.</div>
+    <p class="ssub">Real calculator values, real results — not mockups.</p>
+    <div class="pgrid">
+      <div class="pcard">
+        <div class="phead">📈 Investment Returns</div>
+        <div class="pbody">
+          <div class="pr"><span class="pl">Initial investment</span><span class="pvi">$10,000</span></div>
+          <div class="pr"><span class="pl">Final value</span><span class="pvi">$15,000</span></div>
+          <div class="pr"><span class="pl">Period</span><span class="pvi">3 years</span></div>
+          <div class="pdiv">── Results</div>
+          <div class="pr"><span class="pl">Simple ROI</span><span class="pvo">50.00%</span></div>
+          <div class="pr"><span class="pl">CAGR</span><span class="pvo">14.47%</span></div>
+          <div class="pr"><span class="pl">Net profit</span><span class="pvo">$5,000</span></div>
+          <div class="spark"><div class="sparkbars">
+            <div class="sb sbb" style="height:20%"></div><div class="sb sbb" style="height:30%"></div>
+            <div class="sb sbb" style="height:42%"></div><div class="sb sbb" style="height:55%"></div>
+            <div class="sb sbb" style="height:65%"></div><div class="sb sbb" style="height:73%"></div>
+            <div class="sb sbb" style="height:80%"></div><div class="sb sbb" style="height:87%"></div>
+            <div class="sb sbb" style="height:93%"></div><div class="sb sbb" style="height:100%"></div>
+          </div></div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="phead">📅 Retirement / FIRE</div>
+        <div class="pbody">
+          <div class="pr"><span class="pl">Current age</span><span class="pvi">30</span></div>
+          <div class="pr"><span class="pl">Retire at</span><span class="pvi">55</span></div>
+          <div class="pr"><span class="pl">Annual expenses</span><span class="pvi">$60,000</span></div>
+          <div class="pdiv">── FIRE Results</div>
+          <div class="pr"><span class="pl">FIRE number</span><span class="pvg">$1,500,000</span></div>
+          <div class="pr"><span class="pl">Projected portfolio</span><span class="pvo">$1,744,316</span></div>
+          <div class="pr"><span class="pl">Monthly withdrawal</span><span class="pvo">$5,814</span></div>
+          <div class="spark"><div class="sparkbars">
+            <div class="sb sbg" style="height:10%"></div><div class="sb sbg" style="height:18%"></div>
+            <div class="sb sbg" style="height:28%"></div><div class="sb sbg" style="height:40%"></div>
+            <div class="sb sbg" style="height:52%"></div><div class="sb sbg" style="height:63%"></div>
+            <div class="sb sbg" style="height:73%"></div><div class="sb sbg" style="height:83%"></div>
+            <div class="sb sbg" style="height:92%"></div><div class="sb sbg" style="height:100%"></div>
+          </div></div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="phead">📐 Ratio Analyzer</div>
+        <div class="pbody">
+          <div class="pdiv" style="margin-top:0;margin-left:0;margin-right:0;padding-left:0">Liquidity</div>
+          <div class="pr"><span class="pl">Current Ratio</span><span class="pvo">1.88x</span></div>
+          <div class="pr"><span class="pl">Quick Ratio</span><span class="pvo">1.38x</span></div>
+          <div class="pdiv" style="margin-left:0;margin-right:0;padding-left:0">Profitability</div>
+          <div class="pr"><span class="pl">Net Margin</span><span class="pvo">10.00%</span></div>
+          <div class="pr"><span class="pl">ROE</span><span class="pvo">26.67%</span></div>
+          <div class="pdiv" style="margin-left:0;margin-right:0;padding-left:0">Efficiency</div>
+          <div class="pr"><span class="pl">DSO</span><span class="pvg">27.4 days</span></div>
+          <div class="pr"><span class="pl">Asset Turnover</span><span class="pvo">1.60x</span></div>
+          <div class="spark"><div class="sparkbars">
+            <div class="sb sbb" style="height:94%"></div><div class="sb sbb" style="height:69%"></div>
+            <div class="sb sbg" style="height:50%"></div><div class="sb sbg" style="height:89%"></div>
+            <div class="sb sba" style="height:30%"></div><div class="sb sba" style="height:100%"></div>
+            <div class="sb sbr" style="height:80%"></div><div class="sb sbr" style="height:27%"></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cta">
+  <div class="cta-in">
+    <div class="open-badge">🔓 Open Source · Offline-first · MIT License</div>
+    <h2>Try <span style="color:var(--gold)">Excelable</span><br>right now — free.</h2>
+    <p>Open the app, start calculating instantly. No account. No data collection. No paywalls. Everything runs in your browser.</p>
+    <div class="btns" style="justify-content:center">
+      <a href="app.html" class="btn-p" style="font-size:16px;padding:18px 44px">⚡ Open App Free</a>
+    </div>
+    <div class="filemeta">
+      <span>10 calculators</span>
+      <span>Runs offline</span>
+      <span>v1.0 — Abbel D.</span>
+      <span>MIT License</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="fbrand">⚡ Excelable</div>
+  <div style="display:flex;gap:28px;font-size:12px;color:var(--txt3)">
+    <span>Version 1.0</span><span>Developed by Abbel D.</span><span>© 2024</span>
+  </div>
+  <div class="fmono" style="color:var(--txt3)">10 calculators · 100% offline · free forever</div>
+</footer>
+</body>
+</html>

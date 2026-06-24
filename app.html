@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excelable — Financial Calculator Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a0e1a;--navy2:#111827;--navy3:#1c2537;--navy4:#0d1117;
+  --accent:#e94560;--gold:#f5a623;--green:#10b981;--blue:#3b82f6;
+  --in-bg:rgba(21,101,192,.15);--in-border:rgba(21,101,192,.4);--in-color:#90caf9;
+  --out-bg:rgba(16,185,129,.12);--out-border:rgba(16,185,129,.3);--out-color:#6ee7b7;
+  --gold-bg:rgba(245,166,35,.12);--gold-border:rgba(245,166,35,.3);
+  --red-bg:rgba(239,68,68,.1);--red-border:rgba(239,68,68,.3);--red-color:#fca5a5;
+  --txt:#f0f4ff;--txt2:#8899bb;--txt3:#4a5568;
+  --bdr:rgba(255,255,255,.06);--bdr2:rgba(255,255,255,.12);
+}
+html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--txt)}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--bdr) 1px,transparent 1px),linear-gradient(90deg,var(--bdr) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+
+/* TOP BAR */
+#topbar{position:relative;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:48px;background:var(--navy4);border-bottom:1px solid var(--bdr2);flex-shrink:0}
+.brand{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;color:var(--gold);text-decoration:none;letter-spacing:-.5px}
+.brand em{color:var(--accent);font-style:normal}
+#active-label{font-family:'DM Mono',monospace;font-size:11px;color:var(--txt2)}
+.topbtns{display:flex;gap:10px}
+.topbtn{font-family:'DM Mono',monospace;font-size:11px;color:var(--txt2);background:transparent;border:1px solid var(--bdr2);padding:5px 12px;border-radius:6px;cursor:pointer;text-decoration:none;transition:all .15s}
+.topbtn:hover{color:var(--txt);border-color:rgba(255,255,255,.25)}
+.topbtn-r{background:rgba(233,69,96,.1);border-color:rgba(233,69,96,.3);color:var(--accent)}
+
+/* LAYOUT */
+#layout{display:flex;height:calc(100vh - 48px);position:relative;z-index:1}
+
+/* SIDEBAR */
+#sidebar{width:210px;min-width:210px;background:var(--navy4);border-right:1px solid var(--bdr2);overflow-y:auto;padding:8px 0}
+#sidebar::-webkit-scrollbar{width:3px}
+#sidebar::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+.sb-section{padding:10px 14px 4px;font-family:'DM Mono',monospace;font-size:9px;color:var(--txt3);letter-spacing:.8px;text-transform:uppercase}
+.sb-divider{height:1px;background:var(--bdr);margin:6px 10px}
+.sb-btn{display:flex;align-items:center;gap:9px;width:calc(100% - 12px);margin:1px 6px;padding:8px 10px;background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;color:var(--txt2);font-family:'DM Mono',monospace;font-size:11px;text-align:left;transition:all .15s}
+.sb-btn:hover{background:rgba(255,255,255,.05);color:var(--txt)}
+.sb-btn.active{background:rgba(233,69,96,.1);border-color:rgba(233,69,96,.25);color:var(--accent)}
+.sb-icon{font-size:13px;flex-shrink:0}
+
+/* MAIN SCROLL AREA */
+#main{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--navy)}
+#main::-webkit-scrollbar{width:5px}
+#main::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:5px}
+
+/* PANELS — all hidden by default, shown via JS */
+.panel{display:none;padding:24px 28px;max-width:980px}
+.ptitle{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-1px;margin-bottom:3px}
+.psub{font-family:'DM Mono',monospace;font-size:11px;color:var(--txt2);margin-bottom:20px}
+
+/* GRID LAYOUTS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.g1{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:16px}
+
+/* CARDS */
+.card{background:var(--navy2);border:1px solid var(--bdr2);border-radius:10px;overflow:hidden}
+.card-h{padding:9px 14px;background:rgba(15,52,96,.5);border-bottom:1px solid var(--bdr);font-family:'DM Mono',monospace;font-size:10px;color:var(--txt2);letter-spacing:.3px}
+.card-b{padding:14px}
+
+/* INPUT ROWS */
+.irow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.irow:last-child{border-bottom:none}
+.ilbl{font-family:'DM Mono',monospace;font-size:11px;color:var(--txt2);flex:1;padding-right:8px}
+.irow input{background:var(--in-bg);border:1px solid var(--in-border);color:var(--in-color);font-family:'DM Mono',monospace;font-size:12px;font-weight:500;padding:4px 8px;border-radius:5px;width:130px;text-align:right;outline:none}
+.irow input:focus{border-color:rgba(59,130,246,.7);background:rgba(21,101,192,.2)}
+
+/* RESULT ROWS */
+.rrow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.rrow:last-child{border-bottom:none}
+.rlbl{font-family:'DM Mono',monospace;font-size:11px;color:var(--txt2);flex:1}
+.rval{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;padding:3px 10px;border-radius:5px;min-width:130px;text-align:right;color:var(--out-color);background:var(--out-bg);border:1px solid var(--out-border)}
+.rval.gold{color:var(--gold);background:var(--gold-bg);border-color:var(--gold-border)}
+.rval.red{color:var(--red-color);background:var(--red-bg);border-color:var(--red-border)}
+
+/* SECTION DIVIDER INSIDE CARD */
+.cdiv{font-family:'DM Mono',monospace;font-size:9px;color:var(--accent);padding:5px 0 2px;border-top:1px solid rgba(233,69,96,.15);margin-top:4px;letter-spacing:.5px}
+
+/* CHART */
+.chart-box{position:relative;height:220px;margin-top:4px}
+.chart-box.tall{height:280px}
+
+/* TABLE */
+.dtable{width:100%;border-collapse:collapse;font-size:11px}
+.dtable th{font-family:'DM Mono',monospace;font-size:9px;color:var(--txt3);padding:5px 8px;border-bottom:1px solid var(--bdr);text-align:right;background:rgba(255,255,255,.02)}
+.dtable th:first-child{text-align:left}
+.dtable td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.02);font-family:'DM Mono',monospace;font-size:11px;text-align:right;color:var(--txt2)}
+.dtable td:first-child{text-align:left;color:var(--txt3)}
+.dtable tr:hover td{background:rgba(255,255,255,.02)}
+.td-g{color:var(--out-color)!important}
+.td-r{color:var(--red-color)!important}
+.td-b{color:var(--in-color)!important}
+.td-gold{color:var(--gold)!important}
+.dtable tr:nth-child(even) td{background:rgba(255,255,255,.01)}
+
+/* RATIO CATEGORY TAGS */
+.cat-tag{font-size:9px;padding:2px 7px;border-radius:4px;font-family:'DM Mono',monospace}
+.liq{background:rgba(59,130,246,.15);color:#60a5fa}
+.sol{background:rgba(239,68,68,.1);color:#fca5a5}
+.pro{background:rgba(16,185,129,.12);color:#6ee7b7}
+.eff{background:rgba(245,166,35,.12);color:var(--gold)}
+
+/* README */
+#panel-readme{max-width:760px}
+.rm-h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--gold);margin:28px 0 10px;letter-spacing:-.5px}
+.rm-h2:first-child{margin-top:0}
+.rm-h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;color:var(--txt);margin:18px 0 8px}
+.rm p{font-size:13px;color:var(--txt2);line-height:1.75;margin-bottom:10px;font-weight:300}
+.rm code{font-family:'DM Mono',monospace;font-size:11px;background:rgba(255,255,255,.07);padding:2px 6px;border-radius:4px;color:var(--gold)}
+.rm ul{padding-left:18px;margin-bottom:10px}
+.rm li{font-size:13px;color:var(--txt2);line-height:1.75;margin-bottom:3px;font-weight:300}
+.rm li strong{color:var(--txt)}
+.rm table{width:100%;border-collapse:collapse;margin-bottom:14px}
+.rm table th{font-family:'DM Mono',monospace;font-size:9px;color:var(--txt3);padding:6px 10px;border-bottom:1px solid var(--bdr);text-align:left;background:rgba(255,255,255,.02)}
+.rm table td{padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.02);color:var(--txt2);font-family:'DM Mono',monospace;font-size:11px}
+.rm table td:first-child{color:var(--gold)}
+.rm .note{background:rgba(233,69,96,.06);border:1px solid rgba(233,69,96,.2);border-radius:8px;padding:12px 14px;margin:10px 0}
+.rm .note p{margin:0;color:var(--txt);font-size:13px}
+.rm-divider{height:1px;background:var(--bdr);margin:20px 0}
+
+/* HAMBURGER + DRAWER OVERLAY (hidden on desktop) */
+.tb-left{display:flex;align-items:center;gap:12px;min-width:0}
+.menu-toggle{display:none;align-items:center;justify-content:center;width:32px;height:32px;font-size:17px;line-height:1;background:transparent;border:1px solid var(--bdr2);border-radius:6px;color:var(--txt2);cursor:pointer;flex-shrink:0}
+.menu-toggle:hover{color:var(--txt);border-color:rgba(255,255,255,.25)}
+#sb-overlay{display:none;position:fixed;top:48px;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:150}
+
+/* ───────────────── RESPONSIVE ───────────────── */
+@media (max-width:1024px){
+  .g3{grid-template-columns:1fr 1fr}
+}
+@media (max-width:820px){
+  .menu-toggle{display:inline-flex}
+  #sidebar{position:fixed;top:48px;left:0;bottom:0;z-index:200;width:230px;min-width:230px;transform:translateX(-100%);transition:transform .25s ease;box-shadow:8px 0 28px rgba(0,0,0,.45)}
+  #sidebar.open{transform:translateX(0)}
+  #sb-overlay.show{display:block}
+}
+@media (max-width:760px){
+  .g2,.g3{grid-template-columns:1fr}
+  .panel{padding:18px 16px}
+  #active-label{display:none}
+  #topbar{padding:0 14px}
+  .ptitle{font-size:20px}
+}
+@media (max-width:480px){
+  .panel{padding:16px 12px}
+  .card-b{padding:12px}
+  .topbtn{padding:5px 9px;font-size:10px}
+  .brand{font-size:17px}
+  .irow input{width:108px;font-size:11px}
+  .ilbl,.rlbl{font-size:10px}
+  .rval{min-width:104px;font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  #sidebar{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="tb-left">
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle calculator menu">☰</button>
+    <a href="index.html" class="brand">⚡ Excelable<em>.</em></a>
+  </div>
+  <span id="active-label">Loan Calculator</span>
+  <div class="topbtns">
+    <a href="index.html" class="topbtn">← Home</a>
+    <button class="topbtn topbtn-r" onclick="show('readme')">📖 README</button>
+  </div>
+</div>
+
+<div id="layout">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sb-section">Calculators</div>
+    <button class="sb-btn" id="sb-loan"    onclick="show('loan')">    <span class="sb-icon">💰</span>Loan</button>
+    <button class="sb-btn" id="sb-invest"  onclick="show('invest')">  <span class="sb-icon">📈</span>Investment Returns</button>
+    <button class="sb-btn" id="sb-savings" onclick="show('savings')"> <span class="sb-icon">🏦</span>Savings Planner</button>
+    <button class="sb-btn" id="sb-budget"  onclick="show('budget')">  <span class="sb-icon">💼</span>Budget Tracker</button>
+    <button class="sb-btn" id="sb-npv"     onclick="show('npv')">     <span class="sb-icon">📊</span>NPV &amp; IRR</button>
+    <button class="sb-btn" id="sb-dep"     onclick="show('dep')">     <span class="sb-icon">📉</span>Depreciation</button>
+    <button class="sb-btn" id="sb-be"      onclick="show('be')">      <span class="sb-icon">🔢</span>Break-Even</button>
+    <button class="sb-btn" id="sb-fx"      onclick="show('fx')">      <span class="sb-icon">💲</span>Currency &amp; Inflation</button>
+    <button class="sb-btn" id="sb-retire"  onclick="show('retire')">  <span class="sb-icon">📅</span>Retirement / FIRE</button>
+    <button class="sb-btn" id="sb-ratio"   onclick="show('ratio')">   <span class="sb-icon">📐</span>Ratio Analyzer</button>
+    <div class="sb-divider"></div>
+    <div class="sb-section">Docs</div>
+    <button class="sb-btn" id="sb-readme"  onclick="show('readme')">  <span class="sb-icon">📖</span>README</button>
+  </div>
+
+  <!-- DRAWER OVERLAY (mobile only) -->
+  <div id="sb-overlay" onclick="closeSidebar()"></div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+<!-- ═══════════════ LOAN ═══════════════ -->
+<div class="panel" id="panel-loan">
+  <div class="ptitle">💰 Loan Calculator</div>
+  <div class="psub">Mortgage · Auto Loan · Amortization Schedule</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h">🏠 Mortgage — Inputs</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Home Price ($)</span><input type="number" id="lp" value="500000" oninput="doLoan()"></div>
+        <div class="irow"><span class="ilbl">Down Payment ($)</span><input type="number" id="ld" value="100000" oninput="doLoan()"></div>
+        <div class="irow"><span class="ilbl">Annual Rate (%)</span><input type="number" id="lr" value="6.5" step="0.1" oninput="doLoan()"></div>
+        <div class="irow"><span class="ilbl">Term (Years)</span><input type="number" id="lt" value="30" oninput="doLoan()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">📋 Mortgage — Results</div>
+      <div class="card-b">
+        <div class="rrow"><span class="rlbl">Loan Amount</span><span class="rval" id="r-lloan">—</span></div>
+        <div class="rrow"><span class="rlbl">Monthly Payment</span><span class="rval gold" id="r-lpmt">—</span></div>
+        <div class="rrow"><span class="rlbl">Total Paid</span><span class="rval" id="r-ltotal">—</span></div>
+        <div class="rrow"><span class="rlbl">Total Interest</span><span class="rval red" id="r-lint">—</span></div>
+        <div class="rrow"><span class="rlbl">Interest Ratio</span><span class="rval" id="r-lrat">—</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">🚗 Auto Loan — Inputs</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Vehicle Price ($)</span><input type="number" id="ap" value="35000" oninput="doLoan()"></div>
+        <div class="irow"><span class="ilbl">Down Payment ($)</span><input type="number" id="ad" value="5000" oninput="doLoan()"></div>
+        <div class="irow"><span class="ilbl">Trade-In ($)</span><input type="number" id="at" value="3000" oninput="doLoan()"></div>
+        <div class="irow"><span class="ilbl">Annual Rate (%)</span><input type="number" id="ar" value="7.9" step="0.1" oninput="doLoan()"></div>
+        <div class="irow"><span class="ilbl">Term (Months)</span><input type="number" id="am" value="60" oninput="doLoan()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">📋 Auto Loan — Results</div>
+      <div class="card-b">
+        <div class="rrow"><span class="rlbl">Net Loan Amount</span><span class="rval" id="r-aloan">—</span></div>
+        <div class="rrow"><span class="rlbl">Monthly Payment</span><span class="rval gold" id="r-apmt">—</span></div>
+        <div class="rrow"><span class="rlbl">Total Cost</span><span class="rval" id="r-atotal">—</span></div>
+        <div class="rrow"><span class="rlbl">Total Interest</span><span class="rval red" id="r-aint">—</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card g1">
+    <div class="card-h">📊 Mortgage Balance Over Time</div>
+    <div class="card-b"><div class="chart-box tall"><canvas id="chart-loan"></canvas></div></div>
+  </div>
+  <div class="card g1" style="margin-top:16px">
+    <div class="card-h">📅 Amortization — First 24 Months</div>
+    <div class="card-b" style="overflow-x:auto">
+      <table class="dtable">
+        <thead><tr><th>Mo</th><th>Opening Bal</th><th>Payment</th><th>Principal</th><th>Interest</th><th>Closing Bal</th></tr></thead>
+        <tbody id="amort-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ INVESTMENT ═══════════════ -->
+<div class="panel" id="panel-invest">
+  <div class="ptitle">📈 Investment Returns</div>
+  <div class="psub">ROI · CAGR · Rule of 72 · Compound Growth</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h">📊 ROI Calculator</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Initial Investment ($)</span><input type="number" id="ri" value="10000" oninput="doInvest()"></div>
+        <div class="irow"><span class="ilbl">Final Value ($)</span><input type="number" id="rf" value="15000" oninput="doInvest()"></div>
+        <div class="irow"><span class="ilbl">Period (Years)</span><input type="number" id="ry" value="3" oninput="doInvest()"></div>
+        <div class="cdiv">── Results</div>
+        <div class="rrow"><span class="rlbl">Simple ROI</span><span class="rval" id="r-roi">—</span></div>
+        <div class="rrow"><span class="rlbl">Annualized CAGR</span><span class="rval gold" id="r-cagr">—</span></div>
+        <div class="rrow"><span class="rlbl">Net Profit / Loss</span><span class="rval" id="r-rprofit">—</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">📈 CAGR &amp; Rule of 72</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Start Value ($)</span><input type="number" id="cs" value="5000" oninput="doInvest()"></div>
+        <div class="irow"><span class="ilbl">End Value ($)</span><input type="number" id="ce" value="18500" oninput="doInvest()"></div>
+        <div class="irow"><span class="ilbl">Years</span><input type="number" id="cy" value="8" oninput="doInvest()"></div>
+        <div class="cdiv">── Results</div>
+        <div class="rrow"><span class="rlbl">CAGR</span><span class="rval gold" id="r-cagr2">—</span></div>
+        <div class="rrow"><span class="rlbl">Rule of 72 (Doubling Yrs)</span><span class="rval" id="r-r72">—</span></div>
+        <div class="rrow"><span class="rlbl">Projected End Value</span><span class="rval" id="r-cproj">—</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card g1">
+    <div class="card-h">💹 Compound Growth Table &nbsp;|&nbsp; Rate: <input type="number" id="comp-rate" value="8" step="0.5" style="width:55px;display:inline-block;padding:2px 5px;font-size:11px" oninput="doInvest()">% &nbsp; Start: $<input type="number" id="comp-start" value="10000" style="width:90px;display:inline-block;padding:2px 5px;font-size:11px" oninput="doInvest()"></div>
+    <div class="card-b">
+      <div class="chart-box"><canvas id="chart-invest"></canvas></div>
+      <div style="overflow-x:auto;margin-top:12px">
+        <table class="dtable"><thead><tr><th>Year</th><th>Opening</th><th>Interest Earned</th><th>Closing Balance</th><th>Total Growth</th></tr></thead>
+        <tbody id="comp-tbody"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SAVINGS ═══════════════ -->
+<div class="panel" id="panel-savings">
+  <div class="ptitle">🏦 Savings Planner</div>
+  <div class="psub">Future Value · Goal Savings · 15-Year Projection</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h">🏦 Future Value Inputs</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Monthly Contribution ($)</span><input type="number" id="sm" value="500" oninput="doSavings()"></div>
+        <div class="irow"><span class="ilbl">Annual Rate (%)</span><input type="number" id="sr" value="7" step="0.1" oninput="doSavings()"></div>
+        <div class="irow"><span class="ilbl">Years</span><input type="number" id="sy" value="20" oninput="doSavings()"></div>
+        <div class="irow"><span class="ilbl">Initial Deposit ($)</span><input type="number" id="si" value="5000" oninput="doSavings()"></div>
+        <div class="cdiv">── Results</div>
+        <div class="rrow"><span class="rlbl">Future Value</span><span class="rval gold" id="r-sfv">—</span></div>
+        <div class="rrow"><span class="rlbl">Total Contributed</span><span class="rval" id="r-scon">—</span></div>
+        <div class="rrow"><span class="rlbl">Interest Earned</span><span class="rval" id="r-sint">—</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">🎯 Goal Savings Calculator</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Savings Goal ($)</span><input type="number" id="gg" value="50000" oninput="doSavings()"></div>
+        <div class="irow"><span class="ilbl">Current Savings ($)</span><input type="number" id="gc" value="2000" oninput="doSavings()"></div>
+        <div class="irow"><span class="ilbl">Monthly Contribution ($)</span><input type="number" id="gm" value="500" oninput="doSavings()"></div>
+        <div class="irow"><span class="ilbl">Annual Rate (%)</span><input type="number" id="gr" value="5" step="0.1" oninput="doSavings()"></div>
+        <div class="cdiv">── Results</div>
+        <div class="rrow"><span class="rlbl">Months to Goal</span><span class="rval gold" id="r-gmon">—</span></div>
+        <div class="rrow"><span class="rlbl">Years to Goal</span><span class="rval" id="r-gyrs">—</span></div>
+        <div class="rrow"><span class="rlbl">Monthly Needed (5yr)</span><span class="rval" id="r-gm5">—</span></div>
+        <div class="rrow"><span class="rlbl">Monthly Needed (10yr)</span><span class="rval" id="r-gm10">—</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card g1">
+    <div class="card-h">📅 15-Year Savings Growth</div>
+    <div class="card-b"><div class="chart-box tall"><canvas id="chart-savings"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ BUDGET ═══════════════ -->
+<div class="panel" id="panel-budget">
+  <div class="ptitle">💼 Budget Tracker</div>
+  <div class="psub">Income · Expenses · Savings Rate · Cash Flow</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h">💵 Monthly Income</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Primary Salary ($)</span><input type="number" id="b1" value="5000" oninput="doBudget()"></div>
+        <div class="irow"><span class="ilbl">Secondary Income ($)</span><input type="number" id="b2" value="500" oninput="doBudget()"></div>
+        <div class="irow"><span class="ilbl">Investment Income ($)</span><input type="number" id="b3" value="200" oninput="doBudget()"></div>
+        <div class="irow"><span class="ilbl">Other Income ($)</span><input type="number" id="b4" value="100" oninput="doBudget()"></div>
+        <div class="cdiv">── Total</div>
+        <div class="rrow"><span class="rlbl">Total Income</span><span class="rval gold" id="r-binc">—</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">💸 Monthly Expenses</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Housing / Rent ($)</span><input type="number" id="e1" value="1500" oninput="doBudget()"></div>
+        <div class="irow"><span class="ilbl">Utilities ($)</span><input type="number" id="e2" value="200" oninput="doBudget()"></div>
+        <div class="irow"><span class="ilbl">Groceries ($)</span><input type="number" id="e3" value="400" oninput="doBudget()"></div>
+        <div class="irow"><span class="ilbl">Transportation ($)</span><input type="number" id="e4" value="300" oninput="doBudget()"></div>
+        <div class="irow"><span class="ilbl">Insurance ($)</span><input type="number" id="e5" value="250" oninput="doBudget()"></div>
+        <div class="irow"><span class="ilbl">Entertainment ($)</span><input type="number" id="e6" value="150" oninput="doBudget()"></div>
+        <div class="irow"><span class="ilbl">Dining Out ($)</span><input type="number" id="e7" value="200" oninput="doBudget()"></div>
+        <div class="irow"><span class="ilbl">Healthcare ($)</span><input type="number" id="e8" value="100" oninput="doBudget()"></div>
+        <div class="irow"><span class="ilbl">Savings / 401k ($)</span><input type="number" id="e9" value="500" oninput="doBudget()"></div>
+        <div class="irow"><span class="ilbl">Other ($)</span><input type="number" id="e10" value="100" oninput="doBudget()"></div>
+        <div class="cdiv">── Total</div>
+        <div class="rrow"><span class="rlbl">Total Expenses</span><span class="rval red" id="r-bexp">—</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">📊 Budget Summary</div>
+      <div class="card-b">
+        <div class="rrow"><span class="rlbl">Net Monthly Cash Flow</span><span class="rval gold" id="r-bnet">—</span></div>
+        <div class="rrow"><span class="rlbl">Annual Net Cash Flow</span><span class="rval" id="r-bann">—</span></div>
+        <div class="rrow"><span class="rlbl">Savings Rate</span><span class="rval" id="r-bsr">—</span></div>
+        <div class="rrow"><span class="rlbl">Housing Ratio</span><span class="rval" id="r-bhr">—</span></div>
+        <div class="rrow"><span class="rlbl">Expense Ratio</span><span class="rval" id="r-ber">—</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">🥧 Expense Breakdown</div>
+      <div class="card-b"><div class="chart-box"><canvas id="chart-budget"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ NPV & IRR ═══════════════ -->
+<div class="panel" id="panel-npv">
+  <div class="ptitle">📊 NPV &amp; IRR</div>
+  <div class="psub">Net Present Value · Internal Rate of Return · Profitability Index</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h">💡 Project Inputs</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Discount Rate / WACC (%)</span><input type="number" id="nr" value="10" step="0.5" oninput="doNPV()"></div>
+        <div class="irow"><span class="ilbl">Initial Investment ($)</span><input type="number" id="ni" value="100000" oninput="doNPV()"></div>
+        <div class="cdiv">── Annual Cash Flows ($)</div>
+        <div class="irow"><span class="ilbl">Year 1</span><input type="number" id="cf1" value="20000" oninput="doNPV()"></div>
+        <div class="irow"><span class="ilbl">Year 2</span><input type="number" id="cf2" value="30000" oninput="doNPV()"></div>
+        <div class="irow"><span class="ilbl">Year 3</span><input type="number" id="cf3" value="35000" oninput="doNPV()"></div>
+        <div class="irow"><span class="ilbl">Year 4</span><input type="number" id="cf4" value="40000" oninput="doNPV()"></div>
+        <div class="irow"><span class="ilbl">Year 5</span><input type="number" id="cf5" value="45000" oninput="doNPV()"></div>
+        <div class="irow"><span class="ilbl">Year 6</span><input type="number" id="cf6" value="50000" oninput="doNPV()"></div>
+        <div class="irow"><span class="ilbl">Year 7</span><input type="number" id="cf7" value="55000" oninput="doNPV()"></div>
+        <div class="irow"><span class="ilbl">Year 8</span><input type="number" id="cf8" value="60000" oninput="doNPV()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">📋 Results</div>
+      <div class="card-b">
+        <div class="rrow"><span class="rlbl">NPV</span><span class="rval gold" id="r-npv">—</span></div>
+        <div class="rrow"><span class="rlbl">IRR</span><span class="rval" id="r-irr">—</span></div>
+        <div class="rrow"><span class="rlbl">Total Cash Flows</span><span class="rval" id="r-ntcf">—</span></div>
+        <div class="rrow"><span class="rlbl">Total PV of Flows</span><span class="rval" id="r-npvf">—</span></div>
+        <div class="rrow"><span class="rlbl">Profitability Index</span><span class="rval" id="r-npi">—</span></div>
+        <div class="rrow"><span class="rlbl">Decision</span><span class="rval" id="r-ndec">—</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card g1">
+    <div class="card-h">📊 Cash Flow vs Present Value</div>
+    <div class="card-b"><div class="chart-box tall"><canvas id="chart-npv"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ DEPRECIATION ═══════════════ -->
+<div class="panel" id="panel-dep">
+  <div class="ptitle">📉 Depreciation</div>
+  <div class="psub">Straight-Line · Declining Balance · Double-Declining Balance</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h">🏭 Asset Inputs</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Asset Cost ($)</span><input type="number" id="dc" value="50000" oninput="doDep()"></div>
+        <div class="irow"><span class="ilbl">Salvage Value ($)</span><input type="number" id="ds" value="5000" oninput="doDep()"></div>
+        <div class="irow"><span class="ilbl">Useful Life (Years)</span><input type="number" id="dl" value="5" oninput="doDep()"></div>
+        <div class="cdiv">── Summary</div>
+        <div class="rrow"><span class="rlbl">Depreciable Base</span><span class="rval" id="r-dbase">—</span></div>
+        <div class="rrow"><span class="rlbl">SL Annual Dep.</span><span class="rval gold" id="r-dsl">—</span></div>
+        <div class="rrow"><span class="rlbl">SL Rate</span><span class="rval" id="r-dslr">—</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">📊 Book Value Comparison</div>
+      <div class="card-b"><div class="chart-box tall"><canvas id="chart-dep"></canvas></div></div>
+    </div>
+  </div>
+  <div class="card g1">
+    <div class="card-h">📅 10-Year Depreciation Schedule</div>
+    <div class="card-b" style="overflow-x:auto">
+      <table class="dtable">
+        <thead><tr><th>Year</th><th>SL Dep.</th><th>SL Book Val.</th><th>DB Dep.</th><th>DB Book Val.</th><th>DDB Dep.</th><th>DDB Book Val.</th></tr></thead>
+        <tbody id="dep-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ BREAK-EVEN ═══════════════ -->
+<div class="panel" id="panel-be">
+  <div class="ptitle">🔢 Break-Even Analysis</div>
+  <div class="psub">Contribution Margin · Break-Even Units · Profit Sensitivity</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h">📥 Inputs</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Selling Price / Unit ($)</span><input type="number" id="bp" value="50" oninput="doBE()"></div>
+        <div class="irow"><span class="ilbl">Variable Cost / Unit ($)</span><input type="number" id="bv" value="30" oninput="doBE()"></div>
+        <div class="irow"><span class="ilbl">Total Fixed Costs ($)</span><input type="number" id="bf" value="20000" oninput="doBE()"></div>
+        <div class="irow"><span class="ilbl">Target Profit ($)</span><input type="number" id="bt" value="10000" oninput="doBE()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">📋 Results</div>
+      <div class="card-b">
+        <div class="rrow"><span class="rlbl">Contribution Margin ($)</span><span class="rval" id="r-bcm">—</span></div>
+        <div class="rrow"><span class="rlbl">CM Ratio</span><span class="rval" id="r-bcmr">—</span></div>
+        <div class="rrow"><span class="rlbl">Break-Even Units</span><span class="rval gold" id="r-bbeu">—</span></div>
+        <div class="rrow"><span class="rlbl">Break-Even Revenue</span><span class="rval gold" id="r-bber">—</span></div>
+        <div class="rrow"><span class="rlbl">Units for Target Profit</span><span class="rval" id="r-btpu">—</span></div>
+        <div class="rrow"><span class="rlbl">Revenue for Target Profit</span><span class="rval" id="r-btpr">—</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card g1">
+    <div class="card-h">📊 Break-Even Chart</div>
+    <div class="card-b"><div class="chart-box tall"><canvas id="chart-be"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ CURRENCY & INFLATION ═══════════════ -->
+<div class="panel" id="panel-fx">
+  <div class="ptitle">💲 Currency &amp; Inflation</div>
+  <div class="psub">FX Converter · Inflation Calculator · Purchasing Power</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h">💱 Currency Converter</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Amount to Convert</span><input type="number" id="fxa" value="1000" oninput="doFX()"></div>
+        <div class="irow"><span class="ilbl">Exchange Rate</span><input type="number" id="fxr" value="0.85" step="0.001" oninput="doFX()"></div>
+        <div class="cdiv">── Result</div>
+        <div class="rrow"><span class="rlbl">Converted Amount</span><span class="rval gold" id="r-fxres">—</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">📈 Inflation Calculator</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Original Amount ($)</span><input type="number" id="ia" value="10000" oninput="doFX()"></div>
+        <div class="irow"><span class="ilbl">Annual Inflation Rate (%)</span><input type="number" id="ir" value="3.5" step="0.1" oninput="doFX()"></div>
+        <div class="irow"><span class="ilbl">Number of Years</span><input type="number" id="iy" value="10" oninput="doFX()"></div>
+        <div class="cdiv">── Results</div>
+        <div class="rrow"><span class="rlbl">Future Nominal Value</span><span class="rval gold" id="r-ifv">—</span></div>
+        <div class="rrow"><span class="rlbl">Inflation Impact ($)</span><span class="rval red" id="r-iimp">—</span></div>
+        <div class="rrow"><span class="rlbl">Total Inflation %</span><span class="rval" id="r-ipct">—</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card g1">
+    <div class="card-h">📅 15-Year Purchasing Power</div>
+    <div class="card-b"><div class="chart-box tall"><canvas id="chart-fx"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ RETIREMENT ═══════════════ -->
+<div class="panel" id="panel-retire">
+  <div class="ptitle">📅 Retirement / FIRE Planner</div>
+  <div class="psub">FIRE Number · Portfolio Projection · Withdrawal Planning</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h">🔥 FIRE Inputs</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Current Age</span><input type="number" id="fa" value="30" oninput="doRetire()"></div>
+        <div class="irow"><span class="ilbl">Target Retirement Age</span><input type="number" id="fret" value="55" oninput="doRetire()"></div>
+        <div class="irow"><span class="ilbl">Annual Expenses ($)</span><input type="number" id="fexp" value="60000" oninput="doRetire()"></div>
+        <div class="irow"><span class="ilbl">Safe Withdrawal Rate (%)</span><input type="number" id="fswr" value="4" step="0.1" oninput="doRetire()"></div>
+        <div class="irow"><span class="ilbl">Expected Annual Return (%)</span><input type="number" id="frate" value="7" step="0.1" oninput="doRetire()"></div>
+        <div class="irow"><span class="ilbl">Current Savings ($)</span><input type="number" id="fsav" value="50000" oninput="doRetire()"></div>
+        <div class="irow"><span class="ilbl">Annual Contribution ($)</span><input type="number" id="fann" value="24000" oninput="doRetire()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">📋 FIRE Results</div>
+      <div class="card-b">
+        <div class="rrow"><span class="rlbl">FIRE Number</span><span class="rval gold" id="r-ffire">—</span></div>
+        <div class="rrow"><span class="rlbl">Years to Retirement</span><span class="rval" id="r-fyrs">—</span></div>
+        <div class="rrow"><span class="rlbl">Projected Portfolio</span><span class="rval" id="r-fproj">—</span></div>
+        <div class="rrow"><span class="rlbl">Gap to FIRE Number</span><span class="rval" id="r-fgap">—</span></div>
+        <div class="rrow"><span class="rlbl">Annual Withdrawal</span><span class="rval" id="r-fwann">—</span></div>
+        <div class="rrow"><span class="rlbl">Monthly Withdrawal</span><span class="rval" id="r-fwmon">—</span></div>
+        <div class="rrow"><span class="rlbl">Progress to FIRE</span><span class="rval" id="r-fprog">—</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card g1">
+    <div class="card-h">📊 Portfolio Growth to Retirement</div>
+    <div class="card-b"><div class="chart-box tall"><canvas id="chart-retire"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ RATIO ANALYZER ═══════════════ -->
+<div class="panel" id="panel-ratio">
+  <div class="ptitle">📐 Ratio Analyzer</div>
+  <div class="psub">Liquidity · Solvency · Profitability · Efficiency</div>
+  <div class="g3">
+    <div class="card">
+      <div class="card-h">📊 Balance Sheet</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Current Assets ($)</span><input type="number" id="rca" value="150000" oninput="doRatio()"></div>
+        <div class="irow"><span class="ilbl">Current Liabilities ($)</span><input type="number" id="rcl" value="80000" oninput="doRatio()"></div>
+        <div class="irow"><span class="ilbl">Inventory ($)</span><input type="number" id="rinv" value="40000" oninput="doRatio()"></div>
+        <div class="irow"><span class="ilbl">Cash &amp; Equivalents ($)</span><input type="number" id="rcash" value="30000" oninput="doRatio()"></div>
+        <div class="irow"><span class="ilbl">Total Assets ($)</span><input type="number" id="rta" value="500000" oninput="doRatio()"></div>
+        <div class="irow"><span class="ilbl">Total Debt ($)</span><input type="number" id="rdebt" value="180000" oninput="doRatio()"></div>
+        <div class="irow"><span class="ilbl">Equity ($)</span><input type="number" id="req" value="300000" oninput="doRatio()"></div>
+        <div class="irow"><span class="ilbl">Accounts Receivable ($)</span><input type="number" id="rar" value="60000" oninput="doRatio()"></div>
+        <div class="irow"><span class="ilbl">Accounts Payable ($)</span><input type="number" id="rap" value="35000" oninput="doRatio()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">📋 Income Statement</div>
+      <div class="card-b">
+        <div class="irow"><span class="ilbl">Revenue ($)</span><input type="number" id="rrev" value="800000" oninput="doRatio()"></div>
+        <div class="irow"><span class="ilbl">COGS ($)</span><input type="number" id="rcogs" value="500000" oninput="doRatio()"></div>
+        <div class="irow"><span class="ilbl">Net Income ($)</span><input type="number" id="rni" value="80000" oninput="doRatio()"></div>
+        <div class="irow"><span class="ilbl">EBIT ($)</span><input type="number" id="rebit" value="120000" oninput="doRatio()"></div>
+        <div class="irow"><span class="ilbl">Interest Expense ($)</span><input type="number" id="rint" value="15000" oninput="doRatio()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">📊 Ratio Chart</div>
+      <div class="card-b"><div class="chart-box tall"><canvas id="chart-ratio"></canvas></div></div>
+    </div>
+  </div>
+  <div class="card g1">
+    <div class="card-h">📐 All 15 Ratios</div>
+    <div class="card-b" style="overflow-x:auto">
+      <table class="dtable">
+        <thead><tr><th>Ratio</th><th>Value</th><th>Category</th><th>Benchmark</th></tr></thead>
+        <tbody id="ratio-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ README ═══════════════ -->
+<div class="panel rm" id="panel-readme">
+  <div class="rm-h2">⚡ Excelable — User Guide &amp; Documentation</div>
+  <p>Version 1.0 · Developed by Abbel D. · MIT License · 100% Offline · Free Forever</p>
+  <div class="rm-divider"></div>
+  <div class="rm-h2">1. Getting Started</div>
+  <p>Excelable is a two-page web app. <strong>index.html</strong> is the homepage. <strong>app.html</strong> (this page) contains all 10 calculators. Both files must be in the same folder.</p>
+  <ul>
+    <li><strong>Blue input fields</strong> — edit these to change the calculation</li>
+    <li><strong>Green result fields</strong> — auto-calculated, update instantly as you type</li>
+    <li><strong>Gold results</strong> — the headline number for each calculator</li>
+    <li><strong>Red results</strong> — costs, interest paid, or losses</li>
+    <li>Click any calculator in the <strong>left sidebar</strong> to switch</li>
+    <li>Works fully offline — no data is ever sent anywhere</li>
+  </ul>
+  <div class="rm-divider"></div>
+  <div class="rm-h2">2. Calculator Reference</div>
+  <div class="rm-h3">💰 Loan Calculator</div>
+  <p>Calculates mortgage and auto loan payments using the standard PMT formula. The amortization table shows how each payment splits between principal and interest for the first 24 months. Early payments are mostly interest — the balance chart shows the slow start to principal reduction.</p>
+  <p><code>PMT = P × r(1+r)ⁿ / [(1+r)ⁿ − 1]</code> &nbsp; where r = monthly rate, n = total months</p>
+  <div class="rm-h3">📈 Investment Returns</div>
+  <p>Simple ROI measures total return ignoring time. CAGR (Compound Annual Growth Rate) annualizes it — always lower than simple ROI for multi-year periods. Rule of 72: divide 72 by your annual rate to estimate doubling time.</p>
+  <p><code>CAGR = (Final / Initial)^(1/Years) − 1</code></p>
+  <div class="rm-h3">🏦 Savings Planner</div>
+  <p>Projects accumulated savings using the Future Value formula for regular contributions plus an initial lump sum. The Goal calculator works backwards — given a target, it tells you how long at your current contribution rate, or what monthly amount you need for a 5 or 10 year horizon.</p>
+  <p><code>FV = PMT × [(1+r)ⁿ − 1] / r + PV × (1+r)ⁿ</code></p>
+  <div class="rm-h3">💼 Budget Tracker</div>
+  <p>Tracks monthly income and 10 expense categories. Key benchmarks: Savings Rate should be above 20%; Housing Ratio (housing ÷ income) should stay below 28–30%; a negative Net Cash Flow means you're spending more than you earn.</p>
+  <div class="rm-h3">📊 NPV &amp; IRR</div>
+  <p>NPV discounts all future cash flows back to today using your required return rate. Positive NPV = project creates value. IRR is the rate at which NPV = 0 — if it exceeds your discount rate, accept the project. Profitability Index = PV of future flows ÷ investment; above 1.0 is worthwhile.</p>
+  <p>IRR is solved numerically using Newton-Raphson iteration (up to 1,000 passes).</p>
+  <div class="rm-h3">📉 Depreciation</div>
+  <p><strong>Straight-Line:</strong> equal deduction every year = (Cost − Salvage) ÷ Life. <strong>Declining Balance:</strong> fixed % applied to remaining book value (front-loaded). <strong>Double-Declining:</strong> 2× the SL rate on book value, switching to SL in later years to hit salvage exactly.</p>
+  <div class="rm-h3">🔢 Break-Even Analysis</div>
+  <p>Contribution Margin = Price − Variable Cost per unit. Break-Even Units = Fixed Costs ÷ CM. The chart shows where total revenue crosses total costs. Below that point you lose money; above it, every additional unit generates pure profit.</p>
+  <div class="rm-h3">💲 Currency &amp; Inflation</div>
+  <p>Enter rates manually (check xe.com or your bank). Inflation formula: <code>FV = PV × (1 + r)^n</code>. The chart shows nominal cost rising while purchasing power stays flat — the gap between the lines is the inflation erosion.</p>
+  <div class="rm-h3">📅 Retirement / FIRE</div>
+  <p>FIRE Number = Annual Expenses ÷ Safe Withdrawal Rate (typically 4%, per the Trinity Study). Portfolio is projected using FV of current savings + annual contributions. If projected portfolio exceeds FIRE number, you are on track.</p>
+  <div class="rm-h3">📐 Ratio Analyzer</div>
+  <table>
+    <tr><th>Category</th><th>Ratio</th><th>Formula</th><th>Target</th></tr>
+    <tr><td>Liquidity</td><td>Current Ratio</td><td>Current Assets / CL</td><td>&gt; 2.0</td></tr>
+    <tr><td>Liquidity</td><td>Quick Ratio</td><td>(CA − Inventory) / CL</td><td>&gt; 1.0</td></tr>
+    <tr><td>Solvency</td><td>Debt/Equity</td><td>Total Debt / Equity</td><td>&lt; 1.0</td></tr>
+    <tr><td>Solvency</td><td>Interest Coverage</td><td>EBIT / Interest Exp.</td><td>&gt; 3.0</td></tr>
+    <tr><td>Profitability</td><td>Net Margin</td><td>Net Income / Revenue</td><td>Varies</td></tr>
+    <tr><td>Profitability</td><td>ROE</td><td>Net Income / Equity</td><td>&gt; 15%</td></tr>
+    <tr><td>Efficiency</td><td>DSO</td><td>AR / (Revenue / 365)</td><td>&lt; 45d</td></tr>
+    <tr><td>Efficiency</td><td>Asset Turnover</td><td>Revenue / Total Assets</td><td>&gt; 1.0</td></tr>
+  </table>
+  <div class="rm-divider"></div>
+  <div class="rm-h2">3. Technical Notes</div>
+  <ul>
+    <li>All math runs in vanilla JavaScript — no server, no framework, no build step</li>
+    <li>Charts use Chart.js 4.4.0 from cdnjs (cached after first load)</li>
+    <li>IRR may show N/A for non-conventional cash flows (multiple sign changes)</li>
+    <li>No data is saved between sessions — inputs reset on page reload</li>
+    <li>Google Fonts require internet; app functions without them using system fonts</li>
+  </ul>
+  <div class="note"><p>⚠️ Excelable is a planning and education tool. It is not financial advice. Consult a qualified professional before making financial decisions.</p></div>
+  <div class="rm-divider"></div>
+  <div class="rm-h2">4. Credits</div>
+  <table>
+    <tr><td>Developer</td><td>Abbel D.</td></tr>
+    <tr><td>Version</td><td>1.0 — Initial Release</td></tr>
+    <tr><td>License</td><td>MIT — free to use, share, and modify</td></tr>
+    <tr><td>Offline</td><td>Yes — fully offline after initial load</td></tr>
+    <tr><td>Data collection</td><td>None</td></tr>
+    <tr><td>Dependencies</td><td>Chart.js 4.4.0 (charts only)</td></tr>
+  </table>
+</div>
+
+  </div><!-- /#main -->
+</div><!-- /#layout -->
+
+<script>
+'use strict';
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+const PANELS = ['loan','invest','savings','budget','npv','dep','be','fx','retire','ratio','readme'];
+const LABELS = {
+  loan:'Loan Calculator', invest:'Investment Returns', savings:'Savings Planner',
+  budget:'Budget Tracker', npv:'NPV & IRR', dep:'Depreciation',
+  be:'Break-Even Analysis', fx:'Currency & Inflation', retire:'Retirement / FIRE',
+  ratio:'Ratio Analyzer', readme:'README'
+};
+const CALCS = {};  // populated after function definitions
+
+function show(id) {
+  // hide all panels
+  PANELS.forEach(p => {
+    const el = document.getElementById('panel-' + p);
+    if (el) el.style.display = 'none';
+    const sb = document.getElementById('sb-' + p);
+    if (sb) sb.classList.remove('active');
+  });
+  // show target
+  const target = document.getElementById('panel-' + id);
+  if (target) target.style.display = 'block';
+  const sbtarget = document.getElementById('sb-' + id);
+  if (sbtarget) sbtarget.classList.add('active');
+  // update label
+  document.getElementById('active-label').textContent = LABELS[id] || id;
+  // scroll to top
+  document.getElementById('main').scrollTop = 0;
+  // close the mobile drawer after picking a calculator (before calc, so it
+  // always closes even if a calculator throws)
+  closeSidebar();
+  // run calculator
+  if (CALCS[id]) CALCS[id]();
+}
+
+// ─── MOBILE SIDEBAR DRAWER ─────────────────────────────────────────────────────
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sb-overlay');
+  const open = sb.classList.toggle('open');
+  ov.classList.toggle('show', open);
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sb-overlay').classList.remove('show');
+}
+// reset drawer state when returning to desktop width
+window.addEventListener('resize', () => { if (window.innerWidth > 820) closeSidebar(); });
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const val = id => { const v = parseFloat($(id) ? $(id).value : 0); return isNaN(v) ? 0 : v; };
+const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+
+function fc(n, decimals = 0) {
+  if (!isFinite(n) || isNaN(n)) return '—';
+  return '$' + n.toLocaleString('en-US', {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
+}
+function fp(n, d = 2) {
+  if (!isFinite(n) || isNaN(n)) return '—';
+  return (n * 100).toFixed(d) + '%';
+}
+function fn(n, d = 2) {
+  if (!isFinite(n) || isNaN(n)) return '—';
+  return n.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+}
+
+// chart registry — destroy before recreating to avoid canvas reuse errors
+const chartReg = {};
+function mkChart(id, cfg) {
+  if (chartReg[id]) { try { chartReg[id].destroy(); } catch(e){} }
+  const canvas = $(id);
+  if (!canvas) return;
+  Chart.defaults.color = '#8899bb';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+  chartReg[id] = new Chart(canvas.getContext('2d'), cfg);
+}
+
+const CHART_COLORS = {
+  red: '#e94560', gold: '#f5a623', green: '#10b981',
+  blue: '#3b82f6', purple: '#8b5cf6', teal: '#14b8a6',
+  orange: '#f97316', pink: '#ec4899', lime: '#84cc16', slate: '#64748b'
+};
+const scales = (yFmt, xLabel) => ({
+  y: { ticks: { callback: yFmt, color: '#8899bb' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+  x: { ticks: { color: '#8899bb' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+});
+
+// ─── LOAN ─────────────────────────────────────────────────────────────────────
+function doLoan() {
+  const price = val('lp'), down = val('ld'), rate = val('lr'), term = val('lt');
+  const loan = price - down;
+  const mr = rate / 100 / 12;
+  const n = term * 12;
+  const pmt = mr > 0 ? loan * mr * Math.pow(1+mr,n) / (Math.pow(1+mr,n) - 1) : (n > 0 ? loan/n : 0);
+  const total = pmt * n;
+  const interest = total - loan;
+  set('r-lloan',  fc(loan));
+  set('r-lpmt',   fc(pmt, 2));
+  set('r-ltotal', fc(total, 2));
+  set('r-lint',   fc(interest, 2));
+  set('r-lrat',   fp(loan > 0 ? interest/loan : 0));
+
+  const ap = val('ap'), ad = val('ad'), at = val('at'), ar = val('ar'), am = val('am');
+  const aloan = ap - ad - at;
+  const amr = ar / 100 / 12;
+  const apmt = amr > 0 ? aloan * amr * Math.pow(1+amr,am) / (Math.pow(1+amr,am) - 1) : (am > 0 ? aloan/am : 0);
+  set('r-aloan',  fc(aloan));
+  set('r-apmt',   fc(apmt, 2));
+  set('r-atotal', fc(apmt * am, 2));
+  set('r-aint',   fc(apmt * am - aloan, 2));
+
+  // amortization table (24 months)
+  const tbody = $('amort-body');
+  if (tbody) {
+    tbody.innerHTML = '';
+    let bal = loan;
+    for (let m = 1; m <= 24; m++) {
+      const iAmt = bal * mr;
+      const pAmt = pmt - iAmt;
+      const nb = Math.max(0, bal - pAmt);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${m}</td><td class="td-b">${fc(bal,2)}</td><td>${fc(pmt,2)}</td><td class="td-g">${fc(pAmt,2)}</td><td class="td-r">${fc(iAmt,2)}</td><td class="td-g">${fc(nb,2)}</td>`;
+      tbody.appendChild(tr);
+      bal = nb;
+    }
+  }
+
+  // chart — remaining balance by year
+  const labels = [], data = [];
+  let b = loan;
+  labels.push('Yr 0'); data.push(Math.round(b));
+  for (let y = 1; y <= Math.min(term, 30); y++) {
+    for (let m = 0; m < 12; m++) { b = Math.max(0, b - (pmt - b * mr)); }
+    labels.push('Yr ' + y); data.push(Math.round(b));
+  }
+  mkChart('chart-loan', {
+    type: 'line',
+    data: { labels, datasets: [{ label: 'Remaining Balance', data, borderColor: CHART_COLORS.red, backgroundColor: 'rgba(233,69,96,0.1)', fill: true, tension: 0.4, pointRadius: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8899bb' } } }, scales: scales(v => '$' + (v/1000).toFixed(0) + 'k') }
+  });
+}
+
+// ─── INVESTMENT ───────────────────────────────────────────────────────────────
+function doInvest() {
+  const ri = val('ri'), rf = val('rf'), ry = val('ry');
+  const roi = ri > 0 ? (rf - ri) / ri : 0;
+  const cagr = (ri > 0 && ry > 0) ? Math.pow(rf/ri, 1/ry) - 1 : 0;
+  set('r-roi',    fp(roi));
+  set('r-cagr',   fp(cagr));
+  set('r-rprofit', fc(rf - ri, 2));
+
+  const cs = val('cs'), ce = val('ce'), cy = val('cy');
+  const cc = (cs > 0 && cy > 0) ? Math.pow(ce/cs, 1/cy) - 1 : 0;
+  set('r-cagr2', fp(cc));
+  set('r-r72',   cc > 0 ? fn(72 / (cc * 100), 1) + ' yrs' : '—');
+  set('r-cproj', fc(ce, 2));
+
+  const cr = val('comp-rate') / 100;
+  const cstart = val('comp-start');
+  const tbody = $('comp-tbody');
+  const chartLabels = [], chartData = [];
+  if (tbody) {
+    tbody.innerHTML = '';
+    let bal = cstart;
+    for (let y = 1; y <= 10; y++) {
+      const open = bal, interest = open * cr, close = open + interest;
+      const growth = cstart > 0 ? (close - cstart) / cstart : 0;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${y}</td><td>${fc(open,2)}</td><td class="td-g">${fc(interest,2)}</td><td class="td-gold">${fc(close,2)}</td><td class="td-g">${fp(growth)}</td>`;
+      tbody.appendChild(tr);
+      bal = close;
+      chartLabels.push('Yr ' + y);
+      chartData.push(Math.round(close));
+    }
+  }
+  mkChart('chart-invest', {
+    type: 'line',
+    data: { labels: chartLabels, datasets: [{ label: 'Portfolio Value', data: chartData, borderColor: CHART_COLORS.gold, backgroundColor: 'rgba(245,166,35,0.1)', fill: true, tension: 0.4, pointRadius: 3, pointBackgroundColor: CHART_COLORS.gold }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8899bb' } } }, scales: scales(v => '$' + (v >= 1000 ? (v/1000).toFixed(0) + 'k' : v)) }
+  });
+}
+
+// ─── SAVINGS ──────────────────────────────────────────────────────────────────
+function fvCalc(r, n, pmt, pv) {
+  if (r === 0) return pv + pmt * n;
+  return pv * Math.pow(1+r, n) + pmt * (Math.pow(1+r, n) - 1) / r;
+}
+function pmtCalc(r, n, pv, fv) {
+  if (r === 0) return n > 0 ? (fv - pv) / n : 0;
+  return (fv - pv * Math.pow(1+r,n)) * r / (Math.pow(1+r,n) - 1);
+}
+function nperCalc(r, pmt, pv, fv) {
+  if (r === 0) return pmt !== 0 ? (fv - pv) / pmt : Infinity;
+  const num = fv * r + pmt;
+  const den = pv * r + pmt;
+  if (den === 0 || num/den <= 0) return Infinity;
+  return Math.log(num / den) / Math.log(1 + r);
+}
+
+function doSavings() {
+  const sm = val('sm'), sr = val('sr') / 100 / 12, sy = val('sy'), si = val('si');
+  const future = fvCalc(sr, sy * 12, sm, si);
+  const contrib = sm * sy * 12 + si;
+  set('r-sfv',   fc(future, 2));
+  set('r-scon',  fc(contrib, 2));
+  set('r-sint',  fc(future - contrib, 2));
+
+  const gg = val('gg'), gc = val('gc'), gm = val('gm'), gr = val('gr') / 100 / 12;
+  const months = nperCalc(gr, -gm, gc, gg);
+  set('r-gmon', isFinite(months) ? fn(months, 1) : '> 999');
+  set('r-gyrs', isFinite(months) ? fn(months / 12, 1) + ' yrs' : '> 83 yrs');
+  const m5  = pmtCalc(val('gr') / 100 / 12, 60, gc, gg);
+  const m10 = pmtCalc(val('gr') / 100 / 12, 120, gc, gg);
+  set('r-gm5',  fc(m5, 2));
+  set('r-gm10', fc(m10, 2));
+
+  const labels = [], total = [], contribs = [];
+  let b = si;
+  for (let y = 1; y <= 15; y++) {
+    b = fvCalc(val('sr') / 100 / 12, 12, sm, b);
+    labels.push('Yr ' + y);
+    total.push(Math.round(b));
+    contribs.push(Math.round(si + sm * 12 * y));
+  }
+  mkChart('chart-savings', {
+    type: 'bar',
+    data: { labels, datasets: [
+      { label: 'Total Balance', data: total, backgroundColor: 'rgba(16,185,129,0.7)', borderColor: CHART_COLORS.green, borderWidth: 1 },
+      { label: 'Contributions Only', data: contribs, backgroundColor: 'rgba(59,130,246,0.4)', borderColor: CHART_COLORS.blue, borderWidth: 1 }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8899bb' } } }, scales: scales(v => '$' + (v/1000).toFixed(0) + 'k') }
+  });
+}
+
+// ─── BUDGET ───────────────────────────────────────────────────────────────────
+function doBudget() {
+  const inc = val('b1') + val('b2') + val('b3') + val('b4');
+  const exps = [val('e1'),val('e2'),val('e3'),val('e4'),val('e5'),val('e6'),val('e7'),val('e8'),val('e9'),val('e10')];
+  const totExp = exps.reduce((a,b) => a+b, 0);
+  const net = inc - totExp;
+  set('r-binc', fc(inc));
+  set('r-bexp', fc(totExp));
+  set('r-bnet', fc(net, 2));
+  set('r-bann', fc(net * 12, 2));
+  set('r-bsr',  fp(inc > 0 ? net / inc : 0));
+  set('r-bhr',  fp(inc > 0 ? val('e1') / inc : 0));
+  set('r-ber',  fp(inc > 0 ? totExp / inc : 0));
+
+  const lbls = ['Housing','Utilities','Groceries','Transport','Insurance','Entertainment','Dining','Healthcare','Savings','Other'];
+  const colors = ['#e94560','#f5a623','#10b981','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316','#22c55e','#64748b'];
+  mkChart('chart-budget', {
+    type: 'doughnut',
+    data: { labels: lbls, datasets: [{ data: exps, backgroundColor: colors.map(c => c + 'bb'), borderColor: colors, borderWidth: 1 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#8899bb', font: { size: 10 }, padding: 6 } } } }
+  });
+}
+
+// ─── NPV & IRR ────────────────────────────────────────────────────────────────
+function npvCalc(cfs, r) {
+  return cfs.reduce((sum, cf, t) => sum + cf / Math.pow(1 + r, t), 0);
+}
+function irrCalc(cfs) {
+  let r = 0.1;
+  for (let i = 0; i < 1000; i++) {
+    const n = npvCalc(cfs, r);
+    const d = cfs.reduce((sum, cf, t) => sum - t * cf / Math.pow(1 + r, t + 1), 0);
+    if (Math.abs(d) < 1e-12) break;
+    const nr = r - n / d;
+    r = nr < -0.9999 ? r / 2 : nr;
+    if (Math.abs(n) < 0.01) break;
+  }
+  return r;
+}
+
+function doNPV() {
+  const rate = val('nr') / 100;
+  const init = val('ni');
+  const cfs = [-init, val('cf1'), val('cf2'), val('cf3'), val('cf4'), val('cf5'), val('cf6'), val('cf7'), val('cf8')];
+  const npv = npvCalc(cfs, rate);
+  const irr = irrCalc(cfs);
+  const futureCFs = cfs.slice(1);
+  const totalCF = futureCFs.reduce((a, b) => a + b, 0);
+  const pvFuture = futureCFs.reduce((sum, cf, t) => sum + cf / Math.pow(1 + rate, t + 1), 0);
+  const pi = init > 0 ? pvFuture / init : 0;
+
+  set('r-npv',  fc(npv, 2));
+  set('r-irr',  fp(irr));
+  set('r-ntcf', fc(totalCF));
+  set('r-npvf', fc(pvFuture, 2));
+  set('r-npi',  fn(pi, 2) + 'x');
+
+  const decEl = $('r-ndec');
+  if (decEl) {
+    decEl.textContent = npv > 0 ? '✓ Accept (NPV positive)' : '✗ Reject (NPV negative)';
+    decEl.className = 'rval ' + (npv > 0 ? '' : 'red');
+  }
+
+  const years = ['Yr 1','Yr 2','Yr 3','Yr 4','Yr 5','Yr 6','Yr 7','Yr 8'];
+  const pvData = futureCFs.map((cf, t) => Math.round(cf / Math.pow(1 + rate, t + 1)));
+  mkChart('chart-npv', {
+    type: 'bar',
+    data: { labels: years, datasets: [
+      { label: 'Cash Flow', data: futureCFs.map(Math.round), backgroundColor: 'rgba(59,130,246,0.6)', borderColor: CHART_COLORS.blue, borderWidth: 1 },
+      { label: 'Present Value', data: pvData, backgroundColor: 'rgba(16,185,129,0.6)', borderColor: CHART_COLORS.green, borderWidth: 1 }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8899bb' } } }, scales: scales(v => '$' + (v/1000).toFixed(0) + 'k') }
+  });
+}
+
+// ─── DEPRECIATION ─────────────────────────────────────────────────────────────
+function doDep() {
+  const cost = val('dc'), salv = val('ds'), life = val('dl');
+  const base = cost - salv;
+  const slAnn = life > 0 ? base / life : 0;
+  const slRate = cost > 0 ? slAnn / cost : 0;
+  set('r-dbase', fc(base));
+  set('r-dsl',   fc(slAnn, 2));
+  set('r-dslr',  fp(slRate));
+
+  const tbody = $('dep-tbody');
+  const slBVs = [], dbBVs = [], ddbBVs = [], years = [];
+  if (tbody) {
+    tbody.innerHTML = '';
+    let dbBV = cost, ddbBV = cost;
+    for (let y = 1; y <= 10; y++) {
+      // SL
+      const slDep = y <= life ? slAnn : 0;
+      const slBV = Math.max(salv, cost - y * slAnn);
+      // DB
+      const dbRate = life > 0 ? 1 - Math.pow(salv / cost, 1 / life) : 0;
+      const dbDep = y <= life ? Math.min(dbBV - salv, dbBV * dbRate) : 0;
+      dbBV = Math.max(salv, dbBV - dbDep);
+      // DDB — switch to SL when SL remaining > DDB amount
+      const ddbRate = life > 0 ? 2 / life : 0;
+      const ddbRaw = ddbBV * ddbRate;
+      const remaining = Math.max(1, life - y + 1);
+      const slRemaining = (ddbBV - salv) / remaining;
+      const ddbDep = y <= life ? Math.min(ddbBV - salv, Math.max(ddbRaw, slRemaining)) : 0;
+      ddbBV = Math.max(salv, ddbBV - ddbDep);
+
+      slBVs.push(Math.round(slBV)); dbBVs.push(Math.round(dbBV)); ddbBVs.push(Math.round(ddbBV));
+      years.push('Yr ' + y);
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${y}</td><td class="td-r">${fc(slDep,2)}</td><td class="td-g">${fc(slBV,2)}</td><td class="td-r">${fc(dbDep,2)}</td><td class="td-g">${fc(dbBV,2)}</td><td class="td-r">${fc(ddbDep,2)}</td><td class="td-g">${fc(ddbBV,2)}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+  mkChart('chart-dep', {
+    type: 'line',
+    data: { labels: years, datasets: [
+      { label: 'Straight-Line', data: slBVs, borderColor: CHART_COLORS.blue, backgroundColor: 'transparent', tension: 0.1, pointRadius: 3 },
+      { label: 'Declining Balance', data: dbBVs, borderColor: CHART_COLORS.gold, backgroundColor: 'transparent', tension: 0.3, pointRadius: 3 },
+      { label: 'Double-Declining', data: ddbBVs, borderColor: CHART_COLORS.red, backgroundColor: 'transparent', tension: 0.3, pointRadius: 3 }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8899bb' } } }, scales: scales(v => '$' + (v/1000).toFixed(0) + 'k') }
+  });
+}
+
+// ─── BREAK-EVEN ───────────────────────────────────────────────────────────────
+function doBE() {
+  const price = val('bp'), vc = val('bv'), fc2 = val('bf'), tp = val('bt');
+  const cm = price - vc;
+  const cmr = price > 0 ? cm / price : 0;
+  const beu = cm > 0 ? fc2 / cm : Infinity;
+  const ber = beu * price;
+  const tpu = cm > 0 ? (fc2 + tp) / cm : Infinity;
+  const tpr = tpu * price;
+
+  set('r-bcm',   fc(cm, 2));
+  set('r-bcmr',  fp(cmr));
+  set('r-bbeu',  isFinite(beu) ? fn(beu, 0) + ' units' : '∞');
+  set('r-bber',  isFinite(ber) ? fc(ber, 2) : '∞');
+  set('r-btpu',  isFinite(tpu) ? fn(tpu, 0) + ' units' : '∞');
+  set('r-btpr',  isFinite(tpr) ? fc(tpr, 2) : '∞');
+
+  const maxU = Math.max(2000, isFinite(tpu) ? Math.ceil(tpu * 1.5 / 100) * 100 : 2000);
+  const steps = 10, step = maxU / steps;
+  const labels = [], revD = [], costD = [], profD = [];
+  for (let i = 0; i <= steps; i++) {
+    const u = Math.round(i * step);
+    labels.push(u.toLocaleString());
+    revD.push(u * price);
+    costD.push(fc2 + u * vc);
+    profD.push(u * price - fc2 - u * vc);
+  }
+  mkChart('chart-be', {
+    type: 'line',
+    data: { labels, datasets: [
+      { label: 'Revenue', data: revD, borderColor: CHART_COLORS.green, backgroundColor: 'transparent', tension: 0.1 },
+      { label: 'Total Costs', data: costD, borderColor: CHART_COLORS.red, backgroundColor: 'transparent', tension: 0.1 },
+      { label: 'Profit / Loss', data: profD, borderColor: CHART_COLORS.gold, backgroundColor: 'rgba(245,166,35,0.07)', fill: true, tension: 0.1 }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8899bb' } } }, scales: scales(v => '$' + (v >= 1000 ? (v/1000).toFixed(0)+'k' : v)) }
+  });
+}
+
+// ─── CURRENCY & INFLATION ─────────────────────────────────────────────────────
+function doFX() {
+  const fxa = val('fxa'), fxr = val('fxr');
+  set('r-fxres', fn(fxa * fxr, 2));
+
+  const ia = val('ia'), ir = val('ir') / 100, iy = val('iy');
+  const future = ia * Math.pow(1 + ir, iy);
+  set('r-ifv',   fc(future, 2));
+  set('r-iimp',  fc(future - ia, 2));
+  set('r-ipct',  fp((future - ia) / (ia || 1)));
+
+  const labels = [], nomD = [], realD = [];
+  for (let y = 1; y <= 15; y++) {
+    labels.push('Yr ' + y);
+    nomD.push(Math.round(ia * Math.pow(1 + ir, y)));
+    realD.push(Math.round(ia));
+  }
+  mkChart('chart-fx', {
+    type: 'line',
+    data: { labels, datasets: [
+      { label: 'Nominal (what it will cost)', data: nomD, borderColor: CHART_COLORS.red, backgroundColor: 'rgba(233,69,96,0.1)', fill: true, tension: 0.4, pointRadius: 0 },
+      { label: "Real (today's value)", data: realD, borderColor: CHART_COLORS.green, backgroundColor: 'transparent', borderDash: [5, 5], tension: 0, pointRadius: 0 }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8899bb' } } }, scales: scales(v => '$' + (v/1000).toFixed(0) + 'k') }
+  });
+}
+
+// ─── RETIREMENT / FIRE ────────────────────────────────────────────────────────
+function doRetire() {
+  const age = val('fa'), retAge = val('fret'), exp = val('fexp');
+  const swr = val('fswr') / 100, rate = val('frate') / 100;
+  const curr = val('fsav'), ann = val('fann');
+  const yrs = retAge - age;
+  const fire = swr > 0 ? exp / swr : 0;
+  const proj = fvCalc(rate, yrs, ann, curr);
+  const gap = fire - proj;
+
+  set('r-ffire', fc(fire));
+  set('r-fyrs',  fn(yrs, 0) + ' yrs');
+  set('r-fproj', fc(proj, 2));
+
+  const gapEl = $('r-fgap');
+  if (gapEl) {
+    gapEl.textContent = fc(Math.abs(gap), 0);
+    gapEl.className = 'rval ' + (gap <= 0 ? '' : 'red');
+  }
+
+  set('r-fwann', fc(proj * swr, 2));
+  set('r-fwmon', fc(proj * swr / 12, 2));
+  set('r-fprog', fp(fire > 0 ? Math.min(proj / fire, 1) : 0));
+
+  const labels = [], projD = [], fireD = [];
+  for (let y = 0; y <= Math.max(yrs, 1); y++) {
+    labels.push('Age ' + (age + y));
+    projD.push(Math.round(fvCalc(rate, y, ann, curr)));
+    fireD.push(Math.round(fire));
+  }
+  mkChart('chart-retire', {
+    type: 'line',
+    data: { labels, datasets: [
+      { label: 'Projected Portfolio', data: projD, borderColor: CHART_COLORS.green, backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.4, pointRadius: 0 },
+      { label: 'FIRE Number', data: fireD, borderColor: CHART_COLORS.gold, backgroundColor: 'transparent', borderDash: [6, 4], tension: 0, pointRadius: 0 }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8899bb' } } }, scales: scales(v => '$' + (v/1000).toFixed(0) + 'k') }
+  });
+}
+
+// ─── RATIO ANALYZER ───────────────────────────────────────────────────────────
+function doRatio() {
+  const ca = val('rca'), cl = val('rcl'), inv = val('rinv'), cash = val('rcash');
+  const ta = val('rta'), debt = val('rdebt'), eq = val('req');
+  const ar = val('rar'), ap = val('rap');
+  const rev = val('rrev'), cogs = val('rcogs'), ni = val('rni'), ebit = val('rebit'), rint = val('rint');
+
+  const ratios = [
+    ['Current Ratio',       cl  > 0 ? ca / cl                : 0, 'Liquidity',    '> 2.0', 'x'],
+    ['Quick Ratio',         cl  > 0 ? (ca - inv) / cl        : 0, 'Liquidity',    '> 1.0', 'x'],
+    ['Cash Ratio',          cl  > 0 ? cash / cl              : 0, 'Liquidity',    '> 0.5', 'x'],
+    ['Debt / Equity',       eq  > 0 ? debt / eq              : 0, 'Solvency',     '< 1.0', 'x'],
+    ['Debt / Assets',       ta  > 0 ? debt / ta              : 0, 'Solvency',     '< 0.5', '%'],
+    ['Equity Multiplier',   eq  > 0 ? ta / eq                : 0, 'Solvency',     'Info',  'x'],
+    ['Interest Coverage',   rint> 0 ? ebit / rint            : 0, 'Solvency',     '> 3.0', 'x'],
+    ['Gross Margin',        rev > 0 ? (rev - cogs) / rev     : 0, 'Profitability','Varies','%'],
+    ['Net Profit Margin',   rev > 0 ? ni / rev               : 0, 'Profitability','Varies','%'],
+    ['ROA',                 ta  > 0 ? ni / ta                : 0, 'Profitability','> 5%',  '%'],
+    ['ROE',                 eq  > 0 ? ni / eq                : 0, 'Profitability','> 15%', '%'],
+    ['Asset Turnover',      ta  > 0 ? rev / ta               : 0, 'Efficiency',   '> 1.0', 'x'],
+    ['Receivables Turnover',ar  > 0 ? rev / ar               : 0, 'Efficiency',   'Info',  'x'],
+    ['Payables Turnover',   ap  > 0 ? cogs / ap              : 0, 'Efficiency',   'Info',  'x'],
+    ['DSO (days)',          rev > 0 ? ar / (rev / 365)       : 0, 'Efficiency',   '< 45d', 'd'],
+  ];
+
+  const catClass = { Liquidity: 'liq', Solvency: 'sol', Profitability: 'pro', Efficiency: 'eff' };
+  const tbody = $('ratio-tbody');
+  if (tbody) {
+    tbody.innerHTML = '';
+    ratios.forEach(([name, v, cat, bench, unit]) => {
+      const disp = unit === '%' ? fp(v) : unit === 'd' ? fn(v, 1) + ' d' : fn(v, 2) + 'x';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td style="color:var(--txt)">${name}</td><td class="td-g">${disp}</td><td><span class="cat-tag ${catClass[cat]||''}">${cat}</span></td><td style="font-size:10px;color:var(--txt3)">${bench}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  const chartRatios = ratios.slice(0, 8);
+  const chartVals   = chartRatios.map(([,v,,, unit]) => unit === '%' ? parseFloat((v * 100).toFixed(2)) : parseFloat(v.toFixed(2)));
+  const barColors   = chartRatios.map(([,,cat]) => ({
+    Liquidity: 'rgba(59,130,246,0.7)', Solvency: 'rgba(239,68,68,0.6)',
+    Profitability: 'rgba(16,185,129,0.7)', Efficiency: 'rgba(245,166,35,0.7)'
+  }[cat] || 'rgba(139,92,246,0.7)'));
+
+  mkChart('chart-ratio', {
+    type: 'bar',
+    data: { labels: chartRatios.map(r => r[0]), datasets: [{ label: 'Value', data: chartVals, backgroundColor: barColors, borderColor: barColors, borderWidth: 1 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#8899bb' }, grid: { color: 'rgba(255,255,255,0.05)' } }, y: { ticks: { color: '#8899bb', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.03)' } } } }
+  });
+}
+
+// ─── WIRE UP CALCS REGISTRY & INIT ────────────────────────────────────────────
+CALCS.loan    = doLoan;
+CALCS.invest  = doInvest;
+CALCS.savings = doSavings;
+CALCS.budget  = doBudget;
+CALCS.npv     = doNPV;
+CALCS.dep     = doDep;
+CALCS.be      = doBE;
+CALCS.fx      = doFX;
+CALCS.retire  = doRetire;
+CALCS.ratio   = doRatio;
+
+// start on loan panel
+show('loan');
+</script>
+</body>
+</html>
